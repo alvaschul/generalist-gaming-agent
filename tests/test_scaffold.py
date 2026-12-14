@@ -23,7 +23,7 @@ def test_agent_never_idles_and_resets():
     a.step(Observation(info={}, elapsed_s=50.0), default_tools())
     a.step(Observation(info={"controls": "mouse click"}, elapsed_s=0.0),
            default_tools())
-    assert a.step_count == 1 and a.uses_mouse  # new game reset + reparse
+    assert a.step_count == 1 and a.uses_mouse
 
 
 def test_baseline_beats_idle():

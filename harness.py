@@ -1,10 +1,3 @@
-"""Offline test harness: run an agent over the stand-in games, report scores.
-
-Usage: python3 harness.py [--minutes 1] [--episodes 3] [--agent agent.py]
-Scores are stand-in progress in [0,1]; mean mirrors the comp metric shape
-(unweighted mean over games) but is NOT a leaderboard estimate.
-Also reports decision latency vs the 200 ms grid / 90 s hard limit.
-"""
 import argparse
 import importlib.util
 import statistics
@@ -47,7 +40,7 @@ def main():
     ap.add_argument("--agent", default="agent.py")
     args = ap.parse_args()
 
-    agent = load_agent(args.agent)  # one instance, all games (comp rule)
+    agent = load_agent(args.agent)
     print(f"agent={args.agent} minutes/game={args.minutes} "
           f"episodes={args.episodes} (STAND-IN games, not leaderboard)")
     means, all_lat = [], []

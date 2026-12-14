@@ -1,15 +1,3 @@
-"""Local mirror of the GGA competition protocol (gga/protocol.py).
-
-Grounded in public competition materials (Dec 2026):
-- Observation: image (JPEG bytes), frames, history, info{description, controls,
-  remaining_s, width, height, game_id/title/genre for sample games only},
-  last_action, elapsed_s.
-- Action(tool, params) with 11 tools; tools list carries JSON schemas.
-- Game runs 20 fps, decision point every 4 frames (200 ms); it never waits.
-- One Agent instance plays all 32 games back to back; elapsed_s dropping
-  near 0 signals a new game -> reset per-game state.
-Exact field defaults below are local conveniences, not official guarantees.
-"""
 from dataclasses import dataclass, field
 
 NAMED_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space",
@@ -38,11 +26,11 @@ class Action:
 
 @dataclass
 class Observation:
-    image: bytes = b""                 # JPEG frame; pixels = action coords
-    frames: list = field(default_factory=list)    # frames since last decision
-    history: list = field(default_factory=list)   # up to 8 earlier frames
-    info: dict = field(default_factory=dict)      # brief + remaining_s/w/h
-    last_action: dict = field(default_factory=dict)  # incl. refusal reason
+    image: bytes = b""
+    frames: list = field(default_factory=list)
+    history: list = field(default_factory=list)
+    info: dict = field(default_factory=dict)
+    last_action: dict = field(default_factory=dict)
     elapsed_s: float = 0.0
 
 

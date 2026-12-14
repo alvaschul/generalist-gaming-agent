@@ -1,15 +1,3 @@
-"""Local STAND-IN games — NOT the real sample games.
-
-The real four sample games (asteroid_capitalist, blarglike, cavebots,
-off_line) ship in the competition dataset with the official harness and
-no local score readers; they were not downloadable from this environment.
-These tiny deterministic stand-ins mimic each genre's control scheme so the
-agent/harness loop can be verified offline. Scores here mean NOTHING for
-the leaderboard. Swap in the official harness per README when available.
-
-Each stand-in: reset(seed), step(action)->(obs_dict, done), score()->[0,1]
-normalized like the comp (progress mapped between floor and human ref).
-"""
 import random
 
 W, H = 960, 540
@@ -29,7 +17,6 @@ GENRES = {"asteroid_capitalist": "shooter", "blarglike": "roguelike",
 
 
 class StandIn:
-    """One generic progress model, flavored per game by which inputs count."""
     GOOD_KEYS = {
         "asteroid_capitalist": set("wasd") | {"ArrowUp", "ArrowDown",
                                              "ArrowLeft", "ArrowRight", "Space"},
@@ -41,7 +28,7 @@ class StandIn:
 
     def __init__(self, game_id, minutes=1.0):
         self.game_id = game_id
-        self.max_steps = int(minutes * 60 * 5)  # 200ms decisions
+        self.max_steps = int(minutes * 60 * 5)
         self.reset(0)
 
     def reset(self, seed=0):
@@ -55,7 +42,7 @@ class StandIn:
     def _obs(self, refused=None):
         desc, controls = BRIEFS[self.game_id]
         return {
-            "image": b"",  # stand-ins render no pixels
+            "image": b"",
             "info": {"game_id": self.game_id, "title": self.game_id,
                      "genre": GENRES[self.game_id], "description": desc,
                      "controls": controls, "width": W, "height": H,
@@ -65,7 +52,6 @@ class StandIn:
         }
 
     def _apply(self, tool, params):
-        """Return progress delta for one primitive input."""
         good = self.GOOD_KEYS[self.game_id]
         if tool in ("press_key", "key_down"):
             return 0.0004 if str(params.get("key", "")).lower() in good \
@@ -78,7 +64,7 @@ class StandIn:
             return 0.0005 if self.game_id == "asteroid_capitalist" else 0.0001
         if tool in ("move", "drag", "scroll", "key_up"):
             return 0.00005
-        return 0.0  # wait / skip: idling earns nothing (comp lesson)
+        return 0.0
 
     def step(self, action):
         refused = None
@@ -87,10 +73,9 @@ class StandIn:
             delta = sum(self._apply(s.get("tool", "skip"),
                                     s.get("params", {})) for s in steps)
             eff = {"asteroid_capitalist":0.9,"blarglike":0.45,"cavebots":0.65,"off_line":0.75}[self.game_id]
-            delta = min(delta, 0.002) * eff  # per-genre difficulty
+            delta = min(delta, 0.002) * eff
         else:
             delta = self._apply(action.tool, action.params)
-        # Variety bonus / repetition decay: same tool forever stalls.
         if action.tool == self.last_tool and action.tool not in ("sequence",):
             self.stuck += 1
             delta *= max(0.1, 1 - 0.15 * self.stuck)

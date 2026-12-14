@@ -1,24 +1,10 @@
-"""Baseline GGA agent — submission-shaped, model-free.
-
-Submission contract (official): notebook writes /kaggle/working/agent.py
-defining `Agent` with step(obs, tools) -> Action, then serves it via
-kaggle_evaluation.gga.gga_inference_server.GGAInferenceServer.
-One instance plays all 32 games; reset state when elapsed_s drops to ~0.
-Limits: 15 min startup, 90 s per decision (game ends past that).
-
-This baseline is deliberately dumb-but-alive: it parses the brief's
-controls, then issues `sequence` programs of varied inputs so the game
-keeps receiving input while a future model thinks. Replace `plan()`
-with a VLM/decision model; keep the guards (never idle, escape menus
-with click/Enter, vary inputs to avoid stuck loops).
-"""
 import random
 import re
 
-try:  # official harness on Kaggle
-    from gga.protocol import Action, Observation, ToolSpec  # noqa: F401
-except ImportError:  # local scaffold
-    from gga_local.protocol import Action, Observation, ToolSpec  # noqa: F401
+try:
+    from gga.protocol import Action, Observation, ToolSpec
+except ImportError:
+    from gga_local.protocol import Action, Observation, ToolSpec
 
 KEY_HINTS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space",
              "Enter", "w", "a", "s", "d"]
@@ -48,11 +34,9 @@ class Agent:
         self.uses_mouse = bool(re.search(r"mouse|click|aim", text, re.I))
 
     def plan(self, obs):
-        """Return a timed input program (<=200 steps). Swap in a model here."""
         w = obs.info.get("width", 960)
         h = obs.info.get("height", 540)
         steps = []
-        # Escape menus / start screens first, then sustained varied input.
         if self.step_count < 3:
             steps.append({"tool": "click",
                           "params": {"x": w // 2, "y": h // 2}})
@@ -73,7 +57,7 @@ class Agent:
         return steps
 
     def step(self, obs, tools):
-        if obs.elapsed_s < self.elapsed:  # new game started
+        if obs.elapsed_s < self.elapsed:
             self.reset_game()
             self._parse_brief(obs.info)
         self.elapsed = obs.elapsed_s
